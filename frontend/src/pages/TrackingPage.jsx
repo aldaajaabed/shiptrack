@@ -4,6 +4,8 @@ import api, { resolveUploadUrl } from '../utils/api';
 import { useLang } from '../context/LangContext';
 import { STATUS_ORDER, STATUS_ICONS, isStatusDone, isStatusActive, formatDate, formatDatetime } from '../utils/status';
 
+const BLESSING = 'اللَّهُــمَّ صـَلِّ وَسَـــلِّمْ وبارك علـى سيدنا مُحمَّد وآله ﷺ ❤️';
+
 function Lightbox({ images, startIndex, onClose }) {
   const [idx, setIdx] = useState(startIndex);
   useEffect(() => {
@@ -174,7 +176,7 @@ export default function TrackingPage() {
                           ) : (
                             <div className="timeline-meta">{lang === 'ar' ? 'في الانتظار' : 'Pending'}</div>
                           )}
-                          {historyEntry?.note && <div className="timeline-note">{historyEntry.note}</div>}
+                          {historyEntry && <div className="timeline-note">{historyEntry.note || BLESSING}</div>}
                         </div>
                       </div>
                     );
@@ -201,14 +203,12 @@ export default function TrackingPage() {
             )}
 
             {/* Notes */}
-            {shipment.notes && (
-              <div className="card" style={{ marginBottom: '20px' }}>
-                <div className="card-body">
-                  <h3 style={{ fontSize: '1rem', marginBottom: '10px' }}>📝 {t('notes')}</h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.8' }}>{shipment.notes}</p>
-                </div>
+            <div className="card" style={{ marginBottom: '20px' }}>
+              <div className="card-body">
+                <h3 style={{ fontSize: '1rem', marginBottom: '10px' }}>📝 {t('notes')}</h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.8' }}>{shipment.notes || BLESSING}</p>
               </div>
-            )}
+            </div>
           </div>
         ) : null}
       </main>
