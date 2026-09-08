@@ -1,4 +1,5 @@
 export const STATUS_ORDER = [
+  'loaded_yiwu',
   'departed_ningbo',
   'at_sea',
   'arrived_aqaba',
@@ -8,6 +9,7 @@ export const STATUS_ORDER = [
 ];
 
 export const STATUS_ICONS = {
+  loaded_yiwu: '🏭',
   departed_ningbo: '🚢',
   at_sea: '🌊',
   arrived_aqaba: '⚓',
@@ -54,6 +56,7 @@ export const formatDateEN = (dateStr) => {
 
 export const getStatusBadgeClass = (status) => {
   const map = {
+    loaded_yiwu: 'badge-blue',
     departed_ningbo: 'badge-blue',
     at_sea: 'badge-blue',
     arrived_aqaba: 'badge-green',

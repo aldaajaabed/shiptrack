@@ -9,7 +9,7 @@ const authMiddleware = require('../middleware/auth');
 const router = express.Router();
 
 const STATUS_ORDER = [
-  'departed_ningbo', 'at_sea', 'arrived_aqaba',
+  'loaded_yiwu', 'departed_ningbo', 'at_sea', 'arrived_aqaba',
   'customs_clearance', 'ready_for_delivery', 'delivered'
 ];
 
@@ -170,7 +170,7 @@ router.post('/', authMiddleware, async (req, res) => {
     // Insert initial status history
     await db.query(
       'INSERT INTO shipment_status_history (shipment_id, status, note) VALUES (?, ?, ?)',
-      [result.insertId, 'departed_ningbo', 'تم مغادرة ميناء نينغبو']
+      [result.insertId, 'loaded_yiwu', 'تم التحميل من مستودعاتنا في إيوو']
     );
 
     // Log activity

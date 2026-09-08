@@ -19,6 +19,7 @@ function StatCard({ icon, label, value, color }) {
 }
 
 const STATUS_LABELS_AR = {
+  loaded_yiwu: 'تم التحميل من إيوو',
   departed_ningbo: 'غادر نينغبو',
   at_sea: 'في البحر',
   arrived_aqaba: 'وصل العقبة',

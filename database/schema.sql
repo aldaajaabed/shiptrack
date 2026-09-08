@@ -26,13 +26,14 @@ CREATE TABLE shipments (
   departure_date DATE,
   estimated_arrival DATE,
   current_status ENUM(
+    'loaded_yiwu',
     'departed_ningbo',
     'at_sea',
     'arrived_aqaba',
     'customs_clearance',
     'ready_for_delivery',
     'delivered'
-  ) DEFAULT 'departed_ningbo',
+  ) DEFAULT 'loaded_yiwu',
   qr_code_path VARCHAR(255),
   tracking_url VARCHAR(255),
   notes TEXT,
@@ -47,6 +48,7 @@ CREATE TABLE shipment_status_history (
   id INT AUTO_INCREMENT PRIMARY KEY,
   shipment_id INT NOT NULL,
   status ENUM(
+    'loaded_yiwu',
     'departed_ningbo',
     'at_sea',
     'arrived_aqaba',

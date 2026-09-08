@@ -21,6 +21,7 @@ export default function AdminShipmentDetail() {
   const [savingInfo, setSavingInfo] = useState(false);
 
   const STATUS_LABELS = {
+    loaded_yiwu: lang === 'ar' ? 'تم التحميل من مستودعاتنا في إيوو' : 'Loaded from our Yiwu warehouses',
     departed_ningbo: lang === 'ar' ? 'غادر ميناء نينغبو' : 'Departed Ningbo Port',
     at_sea: lang === 'ar' ? 'في عرض البحر' : 'At Sea',
     arrived_aqaba: lang === 'ar' ? 'وصل ميناء العقبة' : 'Arrived Aqaba Port',

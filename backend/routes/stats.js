@@ -12,7 +12,7 @@ router.get('/', authMiddleware, async (req, res) => {
         COUNT(*) as total,
         SUM(current_status = 'delivered') as delivered,
         SUM(current_status != 'delivered') as active,
-        SUM(current_status = 'departed_ningbo') as pending
+        SUM(current_status = 'loaded_yiwu') as pending
       FROM shipments
     `);
 

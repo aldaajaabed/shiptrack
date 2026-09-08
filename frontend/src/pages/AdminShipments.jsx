@@ -7,7 +7,7 @@ import { formatDate, getStatusBadgeClass } from '../utils/status';
 import toast from 'react-hot-toast';
 
 const STATUSES = [
-  'departed_ningbo', 'at_sea', 'arrived_aqaba',
+  'loaded_yiwu', 'departed_ningbo', 'at_sea', 'arrived_aqaba',
   'customs_clearance', 'ready_for_delivery', 'delivered'
 ];
 
@@ -141,6 +141,7 @@ export default function AdminShipments() {
   };
 
   const STATUS_LABELS = {
+    loaded_yiwu: lang === 'ar' ? 'تم التحميل من إيوو' : 'Loaded from Yiwu',
     departed_ningbo: lang === 'ar' ? 'غادر نينغبو' : 'Departed Ningbo',
     at_sea: lang === 'ar' ? 'في البحر' : 'At Sea',
     arrived_aqaba: lang === 'ar' ? 'وصل العقبة' : 'Arrived Aqaba',

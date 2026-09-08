@@ -19,6 +19,7 @@ const translations = {
 
     // Status
     statuses: {
+      loaded_yiwu: 'تم التحميل من مستودعاتنا في إيوو',
       departed_ningbo: 'غادر ميناء نينغبو',
       at_sea: 'في عرض البحر',
       arrived_aqaba: 'وصل ميناء العقبة',
@@ -102,6 +103,7 @@ const translations = {
     no: 'No',
 
     statuses: {
+      loaded_yiwu: 'Loaded from our Yiwu warehouses',
       departed_ningbo: 'Departed Ningbo Port',
       at_sea: 'At Sea',
       arrived_aqaba: 'Arrived Aqaba Port',
