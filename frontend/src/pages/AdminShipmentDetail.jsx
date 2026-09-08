@@ -12,7 +12,7 @@ export default function AdminShipmentDetail() {
   const { t, lang } = useLang();
   const [shipment, setShipment] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [statusForm, setStatusForm] = useState({ status: '', note: '' });
+  const [statusForm, setStatusForm] = useState({ status: '', note: '', timestamp: '' });
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [files, setFiles] = useState([]);
@@ -33,7 +33,9 @@ export default function AdminShipmentDetail() {
     try {
       const { data } = await api.get(`/shipments/${id}`);
       setShipment(data);
-      setStatusForm({ status: data.current_status, note: '' });
+      const today = new Date();
+      const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      setStatusForm({ status: data.current_status, note: '', timestamp: localDate });
     } catch {
       toast.error(t('error'));
       navigate('/admin/shipments');
@@ -254,6 +256,11 @@ export default function AdminShipmentDetail() {
                     <option key={s} value={s}>{STATUS_LABELS[s]}</option>
                   ))}
                 </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('updateDate')}</label>
+                <input type="date" className="form-control" value={statusForm.timestamp}
+                  onChange={e => setStatusForm(f => ({ ...f, timestamp: e.target.value }))} required />
               </div>
               <div className="form-group">
                 <label className="form-label">{t('addNote')}</label>

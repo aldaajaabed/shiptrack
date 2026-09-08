@@ -228,14 +228,23 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
   const conn = await db.getConnection();
   try {
     const { status, note } = req.body;
+    let { timestamp } = req.body;
     if (!STATUS_ORDER.includes(status)) return res.status(400).json({ error: 'Invalid status' });
+
+    if (timestamp) {
+      const parsed = new Date(timestamp);
+      if (Number.isNaN(parsed.getTime())) return res.status(400).json({ error: 'Invalid update date' });
+      timestamp = parsed.toISOString().slice(0, 19).replace('T', ' ');
+    } else {
+      timestamp = null; // falls back to NOW() below
+    }
 
     await conn.beginTransaction();
 
-    await conn.query('UPDATE shipments SET current_status = ?, updated_at = NOW() WHERE id = ?', [status, req.params.id]);
+    await conn.query('UPDATE shipments SET current_status = ?, updated_at = COALESCE(?, NOW()) WHERE id = ?', [status, timestamp, req.params.id]);
     await conn.query(
-      'INSERT INTO shipment_status_history (shipment_id, status, note) VALUES (?, ?, ?)',
-      [req.params.id, status, note || null]
+      'INSERT INTO shipment_status_history (shipment_id, status, note, timestamp) VALUES (?, ?, ?, COALESCE(?, NOW()))',
+      [req.params.id, status, note || null, timestamp]
     );
     await conn.query('INSERT INTO activity_logs (user_id, action, description) VALUES (?, ?, ?)',
       [req.user.id, 'UPDATE_STATUS', `Updated shipment ${req.params.id} to ${status}`]);
@@ -245,10 +254,10 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
       'SELECT id, tracking_number FROM shipments WHERE parent_shipment_id = ?', [req.params.id]
     );
     for (const child of children) {
-      await conn.query('UPDATE shipments SET current_status = ?, updated_at = NOW() WHERE id = ?', [status, child.id]);
+      await conn.query('UPDATE shipments SET current_status = ?, updated_at = COALESCE(?, NOW()) WHERE id = ?', [status, timestamp, child.id]);
       await conn.query(
-        'INSERT INTO shipment_status_history (shipment_id, status, note) VALUES (?, ?, ?)',
-        [child.id, status, note || 'تم التحديث تلقائيًا من الشحنة الرئيسية']
+        'INSERT INTO shipment_status_history (shipment_id, status, note, timestamp) VALUES (?, ?, ?, COALESCE(?, NOW()))',
+        [child.id, status, note || 'تم التحديث تلقائيًا من الشحنة الرئيسية', timestamp]
       );
     }
     if (children.length) {
