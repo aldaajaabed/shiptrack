@@ -19,6 +19,29 @@ function normalizeTrackingNumber(value) {
   return value.trim().replace(/^#/, '').toUpperCase();
 }
 
+// Record a shipment's status as of a given (or current) date. Editing the
+// date/note for a status the shipment already passed through updates that
+// same history row instead of appending a duplicate - otherwise an earlier
+// custom date would sort before the original entry and never be the one
+// displayed as "most recent" for that status.
+async function upsertStatusHistory(conn, shipmentId, status, note, timestamp) {
+  const [existing] = await conn.query(
+    'SELECT id FROM shipment_status_history WHERE shipment_id = ? AND status = ?',
+    [shipmentId, status]
+  );
+  if (existing.length) {
+    await conn.query(
+      'UPDATE shipment_status_history SET note = ?, timestamp = COALESCE(?, NOW()) WHERE id = ?',
+      [note, timestamp, existing[0].id]
+    );
+  } else {
+    await conn.query(
+      'INSERT INTO shipment_status_history (shipment_id, status, note, timestamp) VALUES (?, ?, ?, COALESCE(?, NOW()))',
+      [shipmentId, status, note, timestamp]
+    );
+  }
+}
+
 // Generate unique tracking number
 function generateTrackingNumber() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -242,10 +265,7 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
     await conn.beginTransaction();
 
     await conn.query('UPDATE shipments SET current_status = ?, updated_at = COALESCE(?, NOW()) WHERE id = ?', [status, timestamp, req.params.id]);
-    await conn.query(
-      'INSERT INTO shipment_status_history (shipment_id, status, note, timestamp) VALUES (?, ?, ?, COALESCE(?, NOW()))',
-      [req.params.id, status, note || null, timestamp]
-    );
+    await upsertStatusHistory(conn, req.params.id, status, note || null, timestamp);
     await conn.query('INSERT INTO activity_logs (user_id, action, description) VALUES (?, ?, ?)',
       [req.user.id, 'UPDATE_STATUS', `Updated shipment ${req.params.id} to ${status}`]);
 
@@ -255,10 +275,7 @@ router.patch('/:id/status', authMiddleware, async (req, res) => {
     );
     for (const child of children) {
       await conn.query('UPDATE shipments SET current_status = ?, updated_at = COALESCE(?, NOW()) WHERE id = ?', [status, timestamp, child.id]);
-      await conn.query(
-        'INSERT INTO shipment_status_history (shipment_id, status, note, timestamp) VALUES (?, ?, ?, COALESCE(?, NOW()))',
-        [child.id, status, note || 'تم التحديث تلقائيًا من الشحنة الرئيسية', timestamp]
-      );
+      await upsertStatusHistory(conn, child.id, status, note || 'تم التحديث تلقائيًا من الشحنة الرئيسية', timestamp);
     }
     if (children.length) {
       await conn.query('INSERT INTO activity_logs (user_id, action, description) VALUES (?, ?, ?)',
