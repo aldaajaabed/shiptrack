@@ -171,12 +171,12 @@ export default function TrackingPage() {
                         </div>
                         <div className="timeline-content">
                           <div className={`timeline-title ${!done ? 'pending' : ''}`}>{t(`statuses.${status}`)}</div>
-                          {historyEntry ? (
+                          {historyEntry && done ? (
                             <div className="timeline-meta">{formatDatetime(historyEntry.timestamp)}</div>
                           ) : (
                             <div className="timeline-meta">{lang === 'ar' ? 'في الانتظار' : 'Pending'}</div>
                           )}
-                          {historyEntry && <div className="timeline-note">{historyEntry.note || BLESSING}</div>}
+                          {historyEntry && done && historyEntry.note && <div className="timeline-note">{historyEntry.note}</div>}
                         </div>
                       </div>
                     );

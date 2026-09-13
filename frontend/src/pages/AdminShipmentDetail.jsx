@@ -312,14 +312,14 @@ export default function AdminShipmentDetail() {
                     </div>
                     <div className="timeline-content">
                       <div className={`timeline-title ${!done ? 'pending' : ''}`}>{STATUS_LABELS[status]}</div>
-                      {entry ? (
+                      {entry && done ? (
                         <div className="timeline-meta">{formatDatetime(entry.timestamp)}</div>
                       ) : (
                         <div className="timeline-meta" style={{ color: 'var(--text-muted)' }}>
                           {lang === 'ar' ? 'لم يصل بعد' : 'Not reached yet'}
                         </div>
                       )}
-                      {entry?.note && <div className="timeline-note">{entry.note}</div>}
+                      {entry && done && entry.note && <div className="timeline-note">{entry.note}</div>}
                     </div>
                   </div>
                 );
